@@ -1,0 +1,180 @@
+name: Build Release APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      create_release:
+        description: "Publish built APKs to a GitHub Release"
+        type: boolean
+        default: true
+      release_tag:
+        description: "Optional release tag (e.g. v1.0.0-jerrygram)"
+        type: string
+        default: ""
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    name: Build Standalone Release APKs
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    steps:
+      - name: Free unused runner disk space
+        run: |
+          df -h
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/local/share/boost /usr/local/share/powershell /usr/local/lib/node_modules || true
+          sudo docker image prune --all --force || true
+          df -h
+
+      - name: Checkout Jerrygram with submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 1
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install Android SDK 36, NDK 27.2.12479018 & CMake 3.22.1
+        run: |
+          yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+          "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" \
+            "platform-tools" \
+            "platforms;android-36" \
+            "build-tools;36.0.0" \
+            "ndk;27.2.12479018" \
+            "cmake;3.22.1"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-home-cache-cleanup: true
+
+      - name: Prepare CI config, Extra.kt & signing keystore
+        env:
+          TG_APP_ID_SECRET: ${{ secrets.TG_APP_ID }}
+          TG_APP_HASH_SECRET: ${{ secrets.TG_APP_HASH }}
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          cp secrets_for_ci.env.example secrets_for_ci.env
+
+          APP_ID="${TG_APP_ID_SECRET:-4}"
+          APP_HASH="${TG_APP_HASH_SECRET:-014b35b6184100b085b0d0572f9b5103}"
+
+          cat > TMessagesProj/src/main/java/uz/unnarsx/cherrygram/Extra.kt <<EOF
+          package uz.unnarsx.cherrygram
+
+          object Extra {
+              fun getAppID(): Int = ${APP_ID}
+              fun getAppHash(): String = "${APP_HASH}"
+
+              const val SMS_HASH = ""
+
+              val VERIF_LOG = arrayOf("")
+              val TG_BLOCKED_URL = arrayOf("")
+
+              val FILE_NAME_HASH = arrayOf("")
+              val GITLAB_RAW_URL_HASH = arrayOf("")
+
+              val FILE_NAME_MARKETPLACE_HASH = arrayOf("")
+              val GITLAB_RAW_URL_MARKETPLACE_HASH = arrayOf("")
+
+              val FILE_NAME_BLOCKED_HASH = arrayOf("")
+              val GITLAB_RAW_URL_BLOCKED_HASH = arrayOf("")
+
+              val FILE_NAME_BADGE_COLORS_HASH = arrayOf("")
+              val GITLAB_RAW_URL_BADGE_COLORS_HASH = arrayOf("")
+
+              val FILE_NAME_TON_RATE_HASH = arrayOf("dG9u", "X3Vz", "ZHRf", "cmF0", "ZS5q", "c29u")
+              val TON_RATE_URL_HASH = arrayOf(
+                  "aHR0", "cHM6", "Ly9j", "ZG4u", "anNk", "ZWxp", "dnIu",
+                  "bmV0", "L25w", "bS9A", "ZmF3", "YXph", "aG1l", "ZDAv",
+                  "Y3Vy", "cmVu", "Y3kt", "YXBp", "QGxh", "dGVz", "dC92",
+                  "MS9j", "dXJy", "ZW5j", "aWVz", "L3Rv", "bi5q", "c29u"
+              )
+
+              val Name_A = arrayOf("__disabled_a__")
+              val Name_U = arrayOf("__disabled_u__")
+              val Name_R = arrayOf("__disabled_r__")
+              val Name_L = arrayOf("__disabled_l__")
+              val Name_T = arrayOf("__disabled_t__")
+          }
+          EOF
+
+          if [ -n "${KEYSTORE_BASE64}" ]; then
+            echo "${KEYSTORE_BASE64}" | base64 -d > Your_Key.jks
+            STORE_PASS="${KEYSTORE_PASSWORD:-Your_Password}"
+            ALIAS="${KEY_ALIAS:-Your_Alias}"
+            K_PASS="${KEY_PASSWORD:-Your_Password}"
+          else
+            STORE_PASS="Your_Password"
+            ALIAS="Your_Alias"
+            K_PASS="Your_Password"
+            keytool -genkeypair -v \
+              -keystore Your_Key.jks \
+              -storepass "${STORE_PASS}" \
+              -alias "${ALIAS}" \
+              -keypass "${K_PASS}" \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Jerrygram, OU=Android, O=Jerrygram, L=IN, S=IN, C=IN"
+          fi
+
+          # Apply signing credentials cleanly if custom secrets were provided
+          if [ "${STORE_PASS}" != "Your_Password" ] || [ "${ALIAS}" != "Your_Alias" ] || [ "${K_PASS}" != "Your_Password" ]; then
+            sed -i "s/storePassword 'Your_Password'/storePassword '${STORE_PASS}'/g" TMessagesProj_AppStandalone/build.gradle
+            sed -i "s/keyAlias 'Your_Alias'/keyAlias '${ALIAS}'/g" TMessagesProj_AppStandalone/build.gradle
+            sed -i "s/keyPassword 'Your_Password'/keyPassword '${K_PASS}'/g" TMessagesProj_AppStandalone/build.gradle
+          fi
+
+      - name: Build Standalone Release APKs
+        env:
+          JAVA_TOOL_OPTIONS: "-Xmx6g -XX:MaxMetaspaceSize=1g"
+        run: |
+          chmod +x gradlew
+          ./gradlew :TMessagesProj_AppStandalone:assembleAfatStandalone \
+            --stacktrace --no-daemon \
+            -Dorg.gradle.jvmargs="-Xmx6g -XX:MaxMetaspaceSize=1g"
+
+      - name: List & verify built APKs
+        run: |
+          mkdir -p release-apks
+          find TMessagesProj_AppStandalone/build/outputs/apk -name "*.apk" -exec cp {} release-apks/ \;
+          ls -lh release-apks/
+
+      - name: Upload APK artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Jerrygram-release-apks
+          path: release-apks/*.apk
+          retention-days: 30
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/') || inputs.create_release == true
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.release_tag != '' && inputs.release_tag || (startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v1.0.0-jerrygram') }}
+          name: Jerrygram ${{ inputs.release_tag != '' && inputs.release_tag || (startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v1.0.0-jerrygram') }}
+          generate_release_notes: true
+          make_latest: "true"
+          files: release-apks/*.apk
+          body: |
+            ## Jerrygram — Native Android Liquid Glass Release APKs
+
+            Built directly via GitHub Actions (`:TMessagesProj_AppStandalone:assembleAfatStandalone`).
+
+            - **Pre-built Liquid Glass:** `QWEA0/Liquid-Glass-Android` (`v2.0.11`, single-pass AGSL `RenderEffect`) + `styropyr0/Prismal` (`v1.0.9`, API 25+ guarded).
+            - **Android 15 Go Edition:** Full visual fidelity preserved (`GlassAccessibilityMode.FORCE_FULL`, zero low-RAM blur downgrade).
+            - **ABIs:** `arm64-v8a` (recommended), `armeabi-v7a` (32-bit Go devices), `universal`.
+            - **Note:** Uses the upstream package ID `uz.unnarsx.cherrygram`; uninstall any conflicting build signed with a different key before installing.

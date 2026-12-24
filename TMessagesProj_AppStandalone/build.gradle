@@ -200,8 +200,12 @@ android {
 
 static def loadEnv(filePath) {
     def env = [:]
-    Files.lines(Paths.get(filePath)).each { line ->
-        if (line && !line.startsWith("#")) {
+    def p = Paths.get(filePath)
+    if (!Files.exists(p)) {
+        return env
+    }
+    Files.lines(p).each { line ->
+        if (line && !line.startsWith("#") && line.contains('=')) {
             def (key, value) = line.split('=', 2)
             env[key.trim()] = value?.trim()
         }
@@ -404,7 +408,7 @@ tasks.configureEach { task ->
         if (isWindowsOrMacOS()) {
             sendApk.mustRunAfter copyFiles
             task.finalizedBy 'copyFiles', 'sendApk'
-        } else {
+        } else if (System.getenv("TELEGRAM_BOT_TOKEN")) {
             task.finalizedBy 'sendApk'
         }
     }
@@ -419,7 +423,7 @@ androidComponents {
     onVariants(selector().all()) { variant ->
         variant.outputs.each { output ->
             def abi = output.filters.find { it.filterType == FilterConfiguration.FilterType.ABI }?.identifier ?: 'universal'
-            output.outputFileName.set("Cherrygram-${APP_VERSION_NAME_CHERRY}-TG-${APP_VERSION_NAME}-${abi}.apk")
+            output.outputFileName.set("Jerrygram-${APP_VERSION_NAME_CHERRY}-TG-${APP_VERSION_NAME}-${abi}.apk")
             output.versionCode.set(Integer.parseInt(APP_VERSION_CODE) * 10)
         }
     }
