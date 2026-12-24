@@ -8,9 +8,6 @@ TMessagesProj/vmp
 TMessagesProj/jni/colorado
 TMessagesProj/jni/security
 /TMessagesProj/src/main/java/uz/unnarsx/cherrygram/Extra.kt
-/TMessagesProj/src/main/java/uz/unnarsx/cherrygram/chats/filters/MessagesFilterHelper.kt
-/TMessagesProj/src/main/java/uz/unnarsx/cherrygram/chats/ui/
-/TMessagesProj/src/main/java/uz/unnarsx/cherrygram/core/ui/folders/FoldersHelper.kt
 *.iml
 local.properties
 TMessagesProj/.cxx/
