@@ -22,7 +22,7 @@ jobs:
   build-apk:
     name: Build Standalone Release APKs
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
 
     steps:
       - name: Free unused runner disk space
@@ -44,8 +44,9 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Install Android SDK 36, NDK 27.2.12479018 & CMake 3.22.1
+      - name: Install Android SDK 36, NDK 27.2.12479018, CMake 3.22.1 & ccache
         run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ccache > /dev/null
           yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
           "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" \
             "platform-tools" \
@@ -53,6 +54,15 @@ jobs:
             "build-tools;36.0.0" \
             "ndk;27.2.12479018" \
             "cmake;3.22.1"
+
+      - name: Cache ccache objects
+        uses: actions/cache@v4
+        with:
+          path: ~/.ccache
+          key: ccache-ndk27-${{ runner.os }}-${{ hashFiles('TMessagesProj/jni/CMakeLists.txt') }}-${{ github.run_id }}
+          restore-keys: |
+            ccache-ndk27-${{ runner.os }}-${{ hashFiles('TMessagesProj/jni/CMakeLists.txt') }}-
+            ccache-ndk27-${{ runner.os }}-
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -138,14 +148,27 @@ jobs:
             sed -i "s/keyPassword 'Your_Password'/keyPassword '${K_PASS}'/g" TMessagesProj_AppStandalone/build.gradle
           fi
 
-      - name: Build Standalone Release APKs
+      - name: Fast-check Java & Kotlin compilation (before C++)
         env:
           JAVA_TOOL_OPTIONS: "-Xmx6g -XX:MaxMetaspaceSize=1g"
         run: |
           chmod +x gradlew
+          ./gradlew :TMessagesProj:compileStandaloneJavaWithJavac \
+            --stacktrace --no-daemon \
+            -Dorg.gradle.jvmargs="-Xmx6g -XX:MaxMetaspaceSize=1g"
+
+      - name: Build Standalone Release APKs
+        env:
+          JAVA_TOOL_OPTIONS: "-Xmx6g -XX:MaxMetaspaceSize=1g"
+          USE_CCACHE: "1"
+          CCACHE_DIR: "/home/runner/.ccache"
+          CCACHE_MAXSIZE: "4G"
+        run: |
+          ccache --zero-stats || true
           ./gradlew :TMessagesProj_AppStandalone:assembleAfatStandalone \
             --stacktrace --no-daemon \
             -Dorg.gradle.jvmargs="-Xmx6g -XX:MaxMetaspaceSize=1g"
+          ccache --show-stats || true
 
       - name: List & verify built APKs
         run: |

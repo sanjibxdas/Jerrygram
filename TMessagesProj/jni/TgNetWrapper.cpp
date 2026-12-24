@@ -13,6 +13,10 @@
 #include <openssl/pem.h>
 #include <openssl/aes.h>
 
+#ifndef skCrypt
+#define skCrypt(x) (x)
+#endif
+
 JavaVM *java;
 
 jclass jclass_RequestTimeDelegate;
