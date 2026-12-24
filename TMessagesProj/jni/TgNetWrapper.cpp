@@ -13,9 +13,6 @@
 #include <openssl/pem.h>
 #include <openssl/aes.h>
 
-#include "security/secure_validator.hpp"
-#include "security/skCrypter.hpp"
-
 JavaVM *java;
 
 jclass jclass_RequestTimeDelegate;
@@ -230,7 +227,6 @@ void setProxySettings(JNIEnv *env, jclass c, jint instanceNum, jstring address, 
     const char *secretStr = env->GetStringUTFChars(secret, 0);
 
     ConnectionsManager::getInstance(instanceNum).setProxySettings(addressStr, (uint16_t) port, usernameStr, passwordStr, secretStr);
-    secure_validator::maybeForceDisconnectOrUpdate(env, instanceNum, 3);
 
     if (addressStr != 0) {
         env->ReleaseStringUTFChars(address, addressStr);
@@ -459,7 +455,6 @@ void setSystemLangCode(JNIEnv *env, jclass c, jint instanceNum, jstring langCode
     const char *langCodeStr = env->GetStringUTFChars(langCode, 0);
 
     ConnectionsManager::getInstance(instanceNum).setSystemLangCode(std::string(langCodeStr));
-    secure_validator::maybeForceDisconnectOrUpdate(env, instanceNum, 3);
 
     if (langCodeStr != 0) {
         env->ReleaseStringUTFChars(langCode, langCodeStr);
@@ -480,10 +475,6 @@ void init(JNIEnv *env, jclass c, jint instanceNum, jint version, jint layer, jin
     const char *packageIdStr = env->GetStringUTFChars(packageId, 0);
 
     ConnectionsManager::getInstance(instanceNum).init((uint32_t) version, layer, apiId, std::string(deviceModelStr), std::string(systemVersionStr), std::string(appVersionStr), std::string(langCodeStr), std::string(systemLangCodeStr), std::string(configPathStr), std::string(logPathStr), std::string(regIdStr), std::string(cFingerprintStr), std::string(installerIdStr), std::string(packageIdStr), timezoneOffset, userId, userPremium, true, enablePushConnection, hasNetwork, networkType, performanceClass);
-    if (cg_routes_state.load(std::memory_order_acquire) != CG_ROUTES_OK) {
-        secure_validator::pinRoutes(instanceNum);
-    }
-    secure_validator::maybeForceDisconnectOrUpdate(env, instanceNum, 3);
 
     if (deviceModelStr != 0) {
         env->ReleaseStringUTFChars(deviceModel, deviceModelStr);
