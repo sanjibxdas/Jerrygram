@@ -3,8 +3,6 @@
           xmlns:tools="http://schemas.android.com/tools"
     android:installLocation="auto">
 
-    <uses-sdk tools:overrideLibrary="com.matrix.prismal" />
-
     <supports-screens android:anyDensity="true"
                       android:largeScreens="true"
                       android:normalScreens="true"
@@ -101,7 +99,8 @@
         androidx.camera.camera2,
         androidx.camera.core,
         androidx.camera.featurecombinationquery,
-        com.google.mlkit.vision.segmentation.subject"
+        com.google.mlkit.vision.segmentation.subject,
+        com.matrix.prismal"
     />
 
     <queries>
