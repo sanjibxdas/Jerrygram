@@ -28,12 +28,8 @@ import org.telegram.ui.Components.blur3.BlurredBackgroundDrawableViewFactory;
 import org.telegram.ui.Components.blur3.drawable.BlurredBackgroundDrawable;
 import org.telegram.ui.Components.blur3.drawable.color.BlurredBackgroundColorProvider;
 import org.telegram.ui.Components.blur3.drawable.color.BlurredBackgroundColorProviderThemed;
-import org.telegram.utils.glass.JerrygramGlass;
 import org.telegram.utils.glass.source.GlassSourceColor;
 import org.telegram.ui.DialogsActivity;
-
-import com.example.liquidglass.GlassMaterial;
-import com.example.liquidglass.LiquidGlassView;
 
 import java.util.ArrayList;
 
@@ -109,28 +105,8 @@ public class FragmentFloatingButton extends FrameLayout implements FactorAnimato
             iBlur3Background.setPadding(dp(5.66f));
         }
 
-        jerrygramGlass = JerrygramGlass.attachBackdropPanel(
-            this,
-            isSubButton ? GlassMaterial.REGULAR : GlassMaterial.CLEAR,
-            dp(JerrygramGlass.PILL_CORNER_RADIUS_DP),
-            true,
-            JerrygramGlass.isDarkTheme(resourcesProvider),
-            null
-        );
-        if (jerrygramGlass != null) {
-            jerrygramGlass.setEnabled(false);
-            jerrygramGlass.setClickable(false);
-            jerrygramGlass.setFocusable(false);
-        }
         updateColors();
     }
-
-    @Override
-    public boolean onInterceptTouchEvent(android.view.MotionEvent ev) {
-        return isClickable() || super.onInterceptTouchEvent(ev);
-    }
-
-    private LiquidGlassView jerrygramGlass;
 
     public void setProgressVisible(boolean visible, boolean animated) {
         animatorProgressVisible.setValue(visible, animated);
@@ -232,28 +208,15 @@ public class FragmentFloatingButton extends FrameLayout implements FactorAnimato
                 if (color != themedBackgroundColor || pressedColor != themedBackgroundPressedColor) {
                     themedBackgroundColor = color;
                     themedBackgroundPressedColor = pressedColor;
-                    final int glassColor = jerrygramGlass != null ? ColorUtils.setAlphaComponent(color, 175) : color;
-                    Theme.setSelectorDrawableColor(themedBackground, glassColor, false);
+                    Theme.setSelectorDrawableColor(themedBackground, color, false);
                     Theme.setSelectorDrawableColor(themedBackground, pressedColor, true);
                     themedBackground.invalidateSelf();
                 }
             } else {
                 themedBackgroundColor = color;
                 themedBackgroundPressedColor = pressedColor;
-                final int glassColor = jerrygramGlass != null ? ColorUtils.setAlphaComponent(color, 175) : color;
-                setBackground(themedBackground = Theme.createSimpleSelectorCircleDrawable(dp(48), glassColor, pressedColor));
+                setBackground(themedBackground = Theme.createSimpleSelectorCircleDrawable(dp(48), color, pressedColor));
             }
-            if (jerrygramGlass != null) {
-                JerrygramGlass.updateTheme(jerrygramGlass, JerrygramGlass.isDarkTheme(resourcesProvider), isSubButton ? GlassMaterial.REGULAR : GlassMaterial.CLEAR);
-            }
-        }
-    }
-
-    @Override
-    protected void onAttachedToWindow() {
-        super.onAttachedToWindow();
-        if (jerrygramGlass != null && getParent() instanceof View) {
-            jerrygramGlass.setBackdropSource((View) getParent());
         }
     }
 

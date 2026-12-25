@@ -63,10 +63,6 @@ import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.messenger.SharedConfig;
 import org.telegram.messenger.UserConfig;
-import org.telegram.utils.glass.JerrygramGlass;
-
-import com.example.liquidglass.GlassMaterial;
-import com.example.liquidglass.LiquidGlassView;
 import org.telegram.ui.Adapters.FiltersView;
 import org.telegram.ui.Components.AnimatedEmojiDrawable;
 import org.telegram.ui.Components.AnimatedTextView;
@@ -286,28 +282,6 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
             backButtonImageView.setTranslationX(dp(2));
         }
         refreshBackButtonSelector();
-        attachJerrygramGlass(null);
-    }
-
-    private LiquidGlassView jerrygramGlass;
-
-    public void attachJerrygramGlass(View backdropSource) {
-        if (jerrygramGlass == null && JerrygramGlass.isLiquidGlassEnabled()) {
-            jerrygramGlass = JerrygramGlass.attachBackdropPanel(
-                    this,
-                    GlassMaterial.REGULAR,
-                    dp(23),
-                    true,
-                    JerrygramGlass.isDarkTheme(resourcesProvider),
-                    backdropSource
-            );
-        } else if (jerrygramGlass != null && backdropSource != null) {
-            jerrygramGlass.setBackdropSource(backdropSource);
-        }
-    }
-
-    public void setJerrygramBackdrop(View backdropSource) {
-        attachJerrygramGlass(backdropSource);
     }
 
     /* Menus in the overlay of the screen (see ActionBarMenuItem#setSubMenuOverlayProvider) */
@@ -2386,9 +2360,6 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
         }
         if (lastRightDrawable instanceof AnimatedEmojiDrawable.SwapAnimatedEmojiDrawable) {
             ((AnimatedEmojiDrawable.SwapAnimatedEmojiDrawable) lastRightDrawable).setParentView(titleTextView[0]);
-        }
-        if (jerrygramGlass != null && jerrygramGlass.getBackdropSource() == null && getParent() instanceof View) {
-            jerrygramGlass.setBackdropSource((View) getParent());
         }
     }
 

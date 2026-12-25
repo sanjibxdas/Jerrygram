@@ -84,15 +84,10 @@ import org.telegram.ui.Components.blur3.drawable.BlurredBackgroundDrawable;
 import org.telegram.ui.Components.blur3.drawable.color.impl.BlurredBackgroundProviderImpl;
 import org.telegram.utils.glass.GlassEngine;
 import org.telegram.utils.glass.GlassSettings;
-import org.telegram.utils.glass.JerrygramGlass;
 import org.telegram.utils.glass.source.GlassSourceColor;
 import org.telegram.utils.glass.source.GlassSourceRenderNode;
 import org.telegram.ui.Components.chat.ViewPositionWatcher;
 import org.telegram.ui.Components.glass.GlassTabView;
-
-import com.example.liquidglass.GlassMaterial;
-import com.example.liquidglass.LiquidGlassView;
-import com.example.liquidglass.ScrollEdgeBlurView;
 import org.telegram.ui.Stories.recorder.HintView2;
 import org.telegram.ui.Wallet.WalletActivity;
 
@@ -515,16 +510,6 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         tabsViewBackground.setPadding(dp(DialogsActivity.MAIN_TABS_MARGIN - 0.334f));
         tabsView.setBackground(tabsViewBackground);
 
-        final boolean isDarkTabs = JerrygramGlass.isDarkTheme(resourceProvider);
-        final LiquidGlassView jerrygramTabsGlass = JerrygramGlass.createBackdropPanel(
-            context,
-            GlassMaterial.REGULAR,
-            dp(DialogsActivity.MAIN_TABS_HEIGHT / 2f),
-            true,
-            isDarkTabs,
-            viewPager
-        );
-
         BlurredBackgroundDrawableViewFactory iBlur3FactoryFade = new BlurredBackgroundDrawableViewFactory(iBlur3SourceColor);
         iBlur3FactoryFade.setSourceRootView(viewPositionWatcher, contentView);
 
@@ -535,12 +520,6 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
 
         contentView.addView(fadeView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 0, Gravity.BOTTOM));
 
-        final ScrollEdgeBlurView bottomEdgeBlur = JerrygramGlass.createScrollEdgeBlur(
-            context, ScrollEdgeBlurView.Edge.BOTTOM, dp(24), viewPager);
-        if (bottomEdgeBlur != null) {
-            contentView.addView(bottomEdgeBlur, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, dp(84), Gravity.BOTTOM));
-        }
-
         tabsViewWrapper = new FrameLayout(context);
         tabsViewWrapper.setOnClickListener(v -> {});
         if (CherrygramAppearanceConfig.INSTANCE.getShowSearchInTabs()) {
@@ -548,13 +527,8 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             tabsContainer.setOrientation(LinearLayout.HORIZONTAL);
             tabsContainer.setGravity(Gravity.CENTER_VERTICAL | Gravity.CENTER_HORIZONTAL);
 
-            FrameLayout tabsGlassHost = new FrameLayout(context);
-            tabsGlassHost.setClipChildren(false);
-            tabsGlassHost.addView(jerrygramTabsGlass, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, Gravity.CENTER, DialogsActivity.MAIN_TABS_MARGIN, DialogsActivity.MAIN_TABS_MARGIN, DialogsActivity.MAIN_TABS_MARGIN, DialogsActivity.MAIN_TABS_MARGIN));
-            tabsGlassHost.addView(tabsView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
-
             LinearLayout.LayoutParams tabsParams = LayoutHelper.createLinear(0, DialogsActivity.MAIN_TABS_HEIGHT_WITH_MARGINS, 1.0f);
-            tabsContainer.addView(tabsGlassHost, tabsParams);
+            tabsContainer.addView(tabsView, tabsParams);
 
             searchButton = GlassTabView.createStaticTab(
                     context,
@@ -574,28 +548,12 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             searchButton.setBackground(searchButtonBackground);
 
             int searchSize = DialogsActivity.MAIN_TABS_HEIGHT_WITH_MARGINS;
-            FrameLayout searchGlassHost = new FrameLayout(context);
-            searchGlassHost.setClipChildren(false);
-            final LiquidGlassView jerrygramSearchGlass = JerrygramGlass.createBackdropPanel(
-                context,
-                GlassMaterial.REGULAR,
-                dp(DialogsActivity.MAIN_TABS_HEIGHT / 2f),
-                true,
-                isDarkTabs,
-                viewPager
-            );
-            searchGlassHost.addView(jerrygramSearchGlass, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, Gravity.CENTER, DialogsActivity.MAIN_TABS_MARGIN, DialogsActivity.MAIN_TABS_MARGIN, DialogsActivity.MAIN_TABS_MARGIN, DialogsActivity.MAIN_TABS_MARGIN));
-            searchGlassHost.addView(searchButton, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
-            tabsContainer.addView(searchGlassHost, LayoutHelper.createLinear(searchSize, searchSize, -dp(10), 0, 0, 0));
+            tabsContainer.addView(searchButton, LayoutHelper.createLinear(searchSize, searchSize, -dp(10), 0, 0, 0));
 
             tabsViewWrapper.addView(tabsContainer, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, DialogsActivity.MAIN_TABS_HEIGHT_WITH_MARGINS, Gravity.BOTTOM));
             tabsContainer.setPadding(dp(2), dp(2), dp(2), dp(2));
         } else {
-            FrameLayout tabsGlassHost = new FrameLayout(context);
-            tabsGlassHost.setClipChildren(false);
-            tabsGlassHost.addView(jerrygramTabsGlass, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, Gravity.CENTER, DialogsActivity.MAIN_TABS_MARGIN, DialogsActivity.MAIN_TABS_MARGIN, DialogsActivity.MAIN_TABS_MARGIN, DialogsActivity.MAIN_TABS_MARGIN));
-            tabsGlassHost.addView(tabsView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
-            tabsViewWrapper.addView(tabsGlassHost, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, DialogsActivity.MAIN_TABS_HEIGHT_WITH_MARGINS, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL, 2, 0, 2, 0));
+            tabsViewWrapper.addView(tabsView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, DialogsActivity.MAIN_TABS_HEIGHT_WITH_MARGINS, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL, 2, 0, 2, 0));
         }
         tabsViewWrapper.setClipToPadding(false);
         contentView.addView(tabsViewWrapper, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM));

@@ -47,10 +47,6 @@ import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.ActionBar.ThemeBind;
 import org.telegram.ui.Adapters.FiltersView;
 import org.telegram.ui.DialogsActivity;
-import org.telegram.utils.glass.JerrygramGlass;
-
-import com.example.liquidglass.GlassMaterial;
-import com.example.liquidglass.LiquidGlassView;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -159,19 +155,6 @@ public class SeekBarView extends FrameLayout implements Theme.Colorable {
         };
         textViewSwitcher.setIsCenter();
         addView(textViewSwitcher, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
-
-        if (JerrygramGlass.isLiquidGlassEnabled()) {
-            jerrygramThumbGlass = JerrygramGlass.createBackdropPanel(
-                    context,
-                    GlassMaterial.CLEAR,
-                    dp(JerrygramGlass.PILL_CORNER_RADIUS_DP),
-                    true,
-                    JerrygramGlass.isDarkTheme(resourcesProvider),
-                    this
-            );
-            jerrygramThumbGlass.setEnablePressEffect(false);
-            addView(jerrygramThumbGlass, LayoutHelper.createFrame(28, 18, Gravity.LEFT | Gravity.CENTER_VERTICAL));
-        }
 
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_YES);
         setAccessibilityDelegate(seekBarAccessibilityDelegate = new FloatSeekBarAccessibilityDelegate(inPercents) {
@@ -565,27 +548,8 @@ public class SeekBarView extends FrameLayout implements Theme.Colorable {
 
         drawTimestampLabel(canvas);
 
-        if (jerrygramThumbGlass != null) {
-            final float targetX = thumbX + selectorWidth / 2f - jerrygramThumbGlass.getMeasuredWidth() / 2f;
-            jerrygramThumbGlass.setTranslationX(targetX);
-            final float targetScale = pressed ? 1.18f : 1.0f;
-            jerrygramThumbGlass.setScaleX(targetScale);
-            jerrygramThumbGlass.setScaleY(targetScale);
-            jerrygramThumbGlass.invalidate();
-        }
-
         if (needInvalidate) {
             postInvalidateOnAnimation();
-        }
-    }
-
-    private LiquidGlassView jerrygramThumbGlass;
-
-    @Override
-    protected void onAttachedToWindow() {
-        super.onAttachedToWindow();
-        if (jerrygramThumbGlass != null && getParent() instanceof View) {
-            jerrygramThumbGlass.setBackdropSource((View) getParent());
         }
     }
 

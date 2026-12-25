@@ -54,10 +54,6 @@ import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.utils.ViewOutlineProviderImpl;
 import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Components.PopupSwipeBackLayout;
-import org.telegram.utils.glass.JerrygramGlass;
-
-import com.example.liquidglass.GlassMaterial;
-import com.example.liquidglass.LiquidGlassView;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -279,41 +275,6 @@ public class ActionBarPopupWindow extends PopupWindow {
             }
         }
 
-        private @Nullable LiquidGlassView jerrygramGlass;
-
-        @Override
-        protected void onAttachedToWindow() {
-            super.onAttachedToWindow();
-            if (jerrygramGlass == null && JerrygramGlass.isLiquidGlassEnabled()) {
-                final float radiusPx = dp(cornerRadius != 0 ? cornerRadius : JerrygramGlass.POPUP_CORNER_RADIUS_DP);
-                jerrygramGlass = JerrygramGlass.attachCrossWindowGlass(
-                        this,
-                        GlassMaterial.REGULAR,
-                        radiusPx,
-                        JerrygramGlass.isDarkTheme(resourcesProvider)
-                );
-                if (jerrygramGlass != null && (bgPaddings.left > 0 || bgPaddings.top > 0 || bgPaddings.right > 0 || bgPaddings.bottom > 0)) {
-                    ViewGroup.LayoutParams lp = jerrygramGlass.getLayoutParams();
-                    if (lp instanceof FrameLayout.LayoutParams) {
-                        FrameLayout.LayoutParams flp = (FrameLayout.LayoutParams) lp;
-                        flp.setMargins(bgPaddings.left, bgPaddings.top, bgPaddings.right, bgPaddings.bottom);
-                        jerrygramGlass.setLayoutParams(flp);
-                    }
-                }
-            } else if (jerrygramGlass != null) {
-                JerrygramGlass.updateTheme(jerrygramGlass, JerrygramGlass.isDarkTheme(resourcesProvider), GlassMaterial.REGULAR);
-            }
-        }
-
-        @Override
-        protected void onDetachedFromWindow() {
-            super.onDetachedFromWindow();
-            if (jerrygramGlass != null) {
-                removeView(jerrygramGlass);
-                jerrygramGlass = null;
-            }
-        }
-
         @Nullable
         public PopupSwipeBackLayout getSwipeBack() {
             return swipeBackLayout;
@@ -355,9 +316,6 @@ public class ActionBarPopupWindow extends PopupWindow {
                 invalidate();
             }
             backAlpha = value;
-            if (jerrygramGlass != null) {
-                jerrygramGlass.setAlpha(value / 255f);
-            }
         }
 
         @Keep

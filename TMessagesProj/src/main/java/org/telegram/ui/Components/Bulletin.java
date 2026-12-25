@@ -84,10 +84,6 @@ import org.telegram.ui.Components.quickforward.BlurVisibilityDrawable;
 import org.telegram.ui.DialogsActivity;
 import org.telegram.ui.LaunchActivity;
 import org.telegram.ui.ViewPagerActivity;
-import org.telegram.utils.glass.JerrygramGlass;
-
-import com.example.liquidglass.GlassMaterial;
-import com.example.liquidglass.LiquidGlassView;
 
 import java.lang.annotation.Retention;
 import java.util.ArrayList;
@@ -822,8 +818,6 @@ public class Bulletin {
         private int wideScreenGravity = Gravity.CENTER_HORIZONTAL;
         private final Theme.ResourcesProvider resourcesProvider;
 
-        private @Nullable LiquidGlassView jerrygramGlass;
-
         public Layout(@NonNull Context context, Theme.ResourcesProvider resourcesProvider) {
             super(context);
             this.resourcesProvider = resourcesProvider;
@@ -834,32 +828,6 @@ public class Bulletin {
             setPadding(dp(16), dp(8), dp(16), dp(8));
             setWillNotDraw(false);
             ScaleStateListAnimator.apply(this, .02f, 1.5f);
-            if (JerrygramGlass.isLiquidGlassEnabled()) {
-                jerrygramGlass = JerrygramGlass.attachBackdropPanel(
-                        this,
-                        GlassMaterial.REGULAR,
-                        dp(JerrygramGlass.POPUP_CORNER_RADIUS_DP),
-                        true,
-                        JerrygramGlass.isDarkTheme(resourcesProvider),
-                        null
-                );
-                if (jerrygramGlass != null && background != null) {
-                    background.setAlpha(155);
-                }
-            }
-        }
-
-        @Override
-        protected void onAttachedToWindow() {
-            super.onAttachedToWindow();
-            if (jerrygramGlass != null) {
-                View backdrop = JerrygramGlass.findActivityBackdrop(getContext());
-                if (backdrop != null) {
-                    jerrygramGlass.setBackdropSource(backdrop);
-                } else if (getParent() instanceof View) {
-                    jerrygramGlass.setBackdropSource((View) getParent());
-                }
-            }
         }
 
         @Override
@@ -888,9 +856,6 @@ public class Bulletin {
         public void setBackground(int color, int rounding) {
             if (!hasCustomBackground) {
                 background = Theme.createRoundRectDrawable(dp(rounding), color);
-                if (jerrygramGlass != null) {
-                    background.setAlpha(155);
-                }
                 backgroundColor = color;
             }
         }

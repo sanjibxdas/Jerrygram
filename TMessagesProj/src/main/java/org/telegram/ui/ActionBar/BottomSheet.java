@@ -82,10 +82,6 @@ import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.LaunchActivity;
 import org.telegram.utils.glass.BaseFragmentSimpleGlass;
 import org.telegram.utils.glass.GlassEngine;
-import org.telegram.utils.glass.JerrygramGlass;
-
-import com.example.liquidglass.GlassMaterial;
-import com.example.liquidglass.LiquidGlassView;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -1580,26 +1576,6 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
             containerView.setBackgroundDrawable(shadowDrawable);
             containerView.setPadding(backgroundPaddingLeft, (applyTopPadding ? dp(8) : 0) + backgroundPaddingTop - 1, backgroundPaddingLeft, (applyBottomPadding ? dp(8) : 0));
         }
-        if (containerView instanceof FrameLayout && JerrygramGlass.isLiquidGlassEnabled()) {
-            jerrygramSheetGlass = JerrygramGlass.attachCrossWindowGlass(
-                    containerView,
-                    GlassMaterial.REGULAR,
-                    dp(JerrygramGlass.SHEET_CORNER_RADIUS_DP),
-                    JerrygramGlass.isDarkTheme(resourcesProvider)
-            );
-            if (jerrygramSheetGlass != null) {
-                JerrygramGlass.configureCornerRadii(
-                        jerrygramSheetGlass,
-                        dp(JerrygramGlass.SHEET_CORNER_RADIUS_DP),
-                        dp(JerrygramGlass.SHEET_CORNER_RADIUS_DP),
-                        0f,
-                        0f
-                );
-                if (shadowDrawable != null) {
-                    shadowDrawable.setAlpha(155);
-                }
-            }
-        }
         containerView.setVisibility(View.INVISIBLE);
         container.addView(containerView, 0, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM));
 
@@ -1924,14 +1900,9 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
         return titleView;
     }
 
-    private LiquidGlassView jerrygramSheetGlass;
-
     protected void onContainerTranslationYChanged(float translationY) {
         if (container != null) {
             container.invalidate();
-        }
-        if (jerrygramSheetGlass != null) {
-            JerrygramGlass.invalidateGlass(jerrygramSheetGlass);
         }
     }
 

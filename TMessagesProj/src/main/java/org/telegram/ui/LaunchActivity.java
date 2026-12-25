@@ -6325,6 +6325,9 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
             return;
         }*/
 
+        if (!force) {
+            return;
+        }
         if (
                 UpdateHelper.isNew(CGResourcesHelper.getCherryVersion(), CherrygramCoreConfig.INSTANCE.getMinCherryVersion())
                 || UpdateHelper.isNew(CGResourcesHelper.getCherryVersion(), CherrygramCoreConfig.INSTANCE.getMinCherryVersionGP())

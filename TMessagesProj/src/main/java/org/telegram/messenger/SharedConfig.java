@@ -1633,6 +1633,12 @@ public class SharedConfig {
     }
 
     public static int measureDevicePerformanceClass() {
+        // Jerrygram: remove all hardware / Android Go / low-RAM performance barriers so full blur,
+        // liquid glass, and flagship animations are always enabled.
+        return PERFORMANCE_CLASS_HIGH;
+    }
+
+    private static int unusedMeasureDevicePerformanceClass() {
         int androidVersion = Build.VERSION.SDK_INT;
         int cpuCount = ConnectionsManager.CPU_COUNT;
         int memoryClass = ((ActivityManager) ApplicationLoader.applicationContext.getSystemService(Context.ACTIVITY_SERVICE)).getMemoryClass();

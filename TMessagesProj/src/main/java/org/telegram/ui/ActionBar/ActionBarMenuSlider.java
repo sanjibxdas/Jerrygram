@@ -51,10 +51,6 @@ import org.telegram.ui.Components.FloatSeekBarAccessibilityDelegate;
 import org.telegram.utils.wallpaper.drawable.MotionBackgroundDrawable;
 import org.telegram.ui.Components.SeekBarAccessibilityDelegate;
 import org.telegram.ui.Components.SpeedIconDrawable;
-import org.telegram.utils.glass.JerrygramGlass;
-
-import com.example.liquidglass.GlassMaterial;
-import com.example.liquidglass.LiquidGlassView;
 
 public class ActionBarMenuSlider extends FrameLayout implements Theme.Colorable {
 
@@ -395,14 +391,7 @@ public class ActionBarMenuSlider extends FrameLayout implements Theme.Colorable 
 
             fillPaint.setColor(Color.WHITE);
         } else {
-            if (JerrygramGlass.isLiquidGlassEnabled()) {
-                final int savedAlpha = backgroundPaint.getAlpha();
-                backgroundPaint.setAlpha(Math.min(savedAlpha, backgroundDark ? 96 : 120));
-                canvas.drawRoundRect(AndroidUtilities.rectTmp, dp(roundRadiusDp), dp(roundRadiusDp), backgroundPaint);
-                backgroundPaint.setAlpha(savedAlpha);
-            } else {
-                canvas.drawRoundRect(AndroidUtilities.rectTmp, dp(roundRadiusDp), dp(roundRadiusDp), backgroundPaint);
-            }
+            canvas.drawRoundRect(AndroidUtilities.rectTmp, dp(roundRadiusDp), dp(roundRadiusDp), backgroundPaint);
         }
         drawStops(canvas);
 

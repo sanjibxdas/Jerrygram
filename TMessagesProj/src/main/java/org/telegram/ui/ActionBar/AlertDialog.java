@@ -80,11 +80,7 @@ import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Components.blur3.BlurredBackgroundDrawableViewFactory;
 import org.telegram.ui.Components.blur3.drawable.BlurredBackgroundDrawable;
 import org.telegram.ui.Components.blur3.drawable.color.BlurredBackgroundProviderBuilder;
-import org.telegram.utils.glass.JerrygramGlass;
 import org.telegram.utils.glass.source.GlassSourceBitmap;
-
-import com.example.liquidglass.GlassMaterial;
-import com.example.liquidglass.LiquidGlassView;
 import org.telegram.ui.Components.LineProgressView;
 import org.telegram.ui.Components.RLottieDrawable;
 import org.telegram.ui.Components.RLottieImageView;
@@ -224,7 +220,6 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
 
     private boolean dismissDialogByButtons = true;
     private boolean drawBackground;
-    private LiquidGlassView jerrygramDialogGlass;
     private boolean notDrawBackgroundOnTopView;
     private RLottieImageView topImageView;
     private CharSequence positiveButtonText;
@@ -863,22 +858,6 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
             }
         }
         View rootView = containerView;
-        if (JerrygramGlass.isLiquidGlassEnabled() && progressViewStyle != ALERT_TYPE_LOADING) {
-            FrameLayout glassHost = new FrameLayout(getContext());
-            jerrygramDialogGlass = JerrygramGlass.attachCrossWindowGlass(
-                    glassHost,
-                    GlassMaterial.REGULAR,
-                    dp(JerrygramGlass.DIALOG_CORNER_RADIUS_DP),
-                    JerrygramGlass.isDarkTheme(resourcesProvider)
-            );
-            if (jerrygramDialogGlass != null) {
-                if (shadowDrawable != null) {
-                    shadowDrawable.setAlpha(155);
-                }
-                glassHost.addView(containerView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
-                rootView = glassHost;
-            }
-        }
         if (needStarsBalance) {
             if (fullscreenContainerView == null) {
                 fullscreenContainerView = new FrameLayout(getContext());
@@ -893,9 +872,9 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
                     new StarsIntroActivity.StarsOptionsSheet(getContext(), resourcesProvider).show();
                 });
             }
-            AndroidUtilities.removeFromParent(rootView);
+            AndroidUtilities.removeFromParent(containerView);
             AndroidUtilities.removeFromParent(starsBalanceCloud);
-            fullscreenContainerView.addView(rootView, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER));
+            fullscreenContainerView.addView(containerView, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER));
             fullscreenContainerView.addView(starsBalanceCloud, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP | Gravity.CENTER_HORIZONTAL, 0, 48, 0, 0));
             rootView = fullscreenContainerView;
         }
