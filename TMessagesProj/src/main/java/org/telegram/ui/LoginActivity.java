@@ -3382,9 +3382,14 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                             needShowAlert(getString(R.string.RestorePasswordNoEmailTitle), getString("CodeExpired", R.string.CodeExpired));
                         } else if (error.text.startsWith("FLOOD_WAIT")) {
                             needShowAlert(getString(R.string.RestorePasswordNoEmailTitle), getString("FloodWait", R.string.FloodWait));
-                        } else if (error.code != -1000) {
-                            AlertsCreator.processError(currentAccount, error, LoginActivity.this, req, phoneInputData.phoneNumber);
+                        } else {
+                            Dialog errorDialog = AlertsCreator.processError(currentAccount, error, LoginActivity.this, req, phoneInputData.phoneNumber);
+                            if (errorDialog == null) {
+                                showSendCodeErrorAlert(error.code, error.text);
+                            }
                         }
+                    } else {
+                        showSendCodeErrorAlert(error.code, "No error text returned. Check internet connection or proxy.");
                     }
                 }
                 if (!isRequestingFirebaseSms) {
@@ -4064,8 +4069,8 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                             }
                         }), ConnectionsManager.RequestFlagFailOnServerErrors | ConnectionsManager.RequestFlagWithoutLogin | ConnectionsManager.RequestFlagTryDifferentDc | ConnectionsManager.RequestFlagEnableUnauthorized);
                     }
-                } else if (error.text != null) {
-                    handleError(error.text);
+                } else {
+                    handleError(error.text != null ? error.text : ("QR_LOGIN_ERROR_" + error.code));
                 }
 
             }), ConnectionsManager.RequestFlagFailOnServerErrors | ConnectionsManager.RequestFlagWithoutLogin | ConnectionsManager.RequestFlagTryDifferentDc | ConnectionsManager.RequestFlagEnableUnauthorized);
@@ -4075,7 +4080,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                     qrDialog.dismiss();
                 }
             });
-            progressDialog.showDelayed(300);
+            progressDialog.show();
         }
 
         private void handleError(String errorText) {
@@ -4105,7 +4110,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
             } else if (errorText.startsWith("FLOOD_WAIT")) {
                 needShowAlert(LocaleController.getString(R.string.AppName), LocaleController.getString(R.string.FloodWait));
             } else {
-                needShowAlert(LocaleController.getString(R.string.AppName), errorText);
+                showSendCodeErrorAlert(0, errorText);
             }
         }
 
@@ -11156,6 +11161,75 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                 .createSimpleBulletin(R.raw.info, getString(R.string.CG_PrivacyNotAccepted))
                 .show();
         return false;
+    }
+    private void showSendCodeErrorAlert(int code, String text) {
+        if (getParentActivity() == null) {
+            return;
+        }
+        String msg = (code != 0 ? ("Telegram error (" + code + "): ") : "") + (text != null ? text : "Unknown error");
+        if (code == 406 || (text != null && (text.contains("API_ID") || text.contains("UPDATE_APP") || text.contains("SEND_CODE_UNAVAILABLE") || text.contains("APP_")))) {
+            msg += "\n\nTelegram blocked the default public API ID (" + BuildVars.APP_ID + "). Tap \"Set API ID & Hash\" to enter your own free API ID from my.telegram.org/apps and log in immediately.";
+        }
+        AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
+        builder.setTitle(getString(R.string.CG_AppName));
+        builder.setMessage(msg);
+        builder.setPositiveButton(getString("OK", R.string.OK), null);
+        builder.setNeutralButton("Set API ID & Hash", (d, w) -> showApiCredentialsDialog());
+        showDialog(builder.create());
+    }
+
+    private void showApiCredentialsDialog() {
+        if (getParentActivity() == null) {
+            return;
+        }
+        LinearLayout layout = new LinearLayout(getParentActivity());
+        layout.setOrientation(LinearLayout.VERTICAL);
+        int pad = AndroidUtilities.dp(20);
+        layout.setPadding(pad, AndroidUtilities.dp(8), pad, AndroidUtilities.dp(4));
+
+        final android.widget.EditText idInput = new android.widget.EditText(getParentActivity());
+        idInput.setHint("API ID (e.g. 12345678)");
+        idInput.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+        idInput.setTextColor(Theme.getColor(Theme.key_dialogTextBlack));
+        idInput.setHintTextColor(Theme.getColor(Theme.key_dialogTextGray3));
+        if (BuildVars.APP_ID > 0 && BuildVars.APP_ID != 4) {
+            idInput.setText(String.valueOf(BuildVars.APP_ID));
+        }
+        layout.addView(idInput, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
+
+        final android.widget.EditText hashInput = new android.widget.EditText(getParentActivity());
+        hashInput.setHint("API Hash (32-char hex)");
+        hashInput.setSingleLine(true);
+        hashInput.setTextColor(Theme.getColor(Theme.key_dialogTextBlack));
+        hashInput.setHintTextColor(Theme.getColor(Theme.key_dialogTextGray3));
+        if (BuildVars.APP_HASH != null && !BuildVars.APP_HASH.equals("014b35b6184100b085b0d0572f9b5103")) {
+            hashInput.setText(BuildVars.APP_HASH);
+        }
+        layout.addView(hashInput, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 12, 0, 0));
+
+        AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
+        builder.setTitle("Telegram API Credentials");
+        builder.setMessage("Get your free api_id & api_hash at my.telegram.org/apps:");
+        builder.setView(layout);
+        builder.setNegativeButton(getString("Cancel", R.string.Cancel), null);
+        builder.setPositiveButton("Save", (d, w) -> {
+            try {
+                int newId = Integer.parseInt(idInput.getText().toString().trim());
+                String newHash = hashInput.getText().toString().trim();
+                if (newId <= 0 || newHash.length() < 16) {
+                    needShowAlert(getString(R.string.CG_AppName), "Please enter a valid numeric API ID and 32-character API Hash.");
+                    return;
+                }
+                BuildVars.saveApiCredentials(getParentActivity(), newId, newHash);
+                ConnectionsManager.getInstance(currentAccount).cleanup(false);
+                BulletinFactory.of(slideViewsContainer, null)
+                        .createSimpleBulletin(R.raw.info, "API ID saved! Tap the arrow button again.")
+                        .show();
+            } catch (Exception e) {
+                needShowAlert(getString(R.string.CG_AppName), "Invalid API ID number.");
+            }
+        });
+        showDialog(builder.create());
     }
     /** Cherrygram finish */
 

@@ -57,6 +57,7 @@ public class BuildVars {
         HUAWEI_STORE_URL = Constants.UPDATE_APP_URL;
 
         if (ApplicationLoader.applicationContext != null) {
+            loadApiCredentials(ApplicationLoader.applicationContext);
             SharedPreferences sharedPreferences = ApplicationLoader.applicationContext.getSharedPreferences("systemConfig", Context.MODE_PRIVATE);
             LOGS_ENABLED = DEBUG_VERSION || sharedPreferences.getBoolean("logsEnabled", DEBUG_VERSION);
             if (LOGS_ENABLED) {
@@ -69,6 +70,32 @@ public class BuildVars {
                 });
             }
         }
+    }
+
+    public static void loadApiCredentials(Context context) {
+        if (context == null) {
+            return;
+        }
+        SharedPreferences apiPrefs = context.getSharedPreferences("jerrygram_api_config", Context.MODE_PRIVATE);
+        int customId = apiPrefs.getInt("api_id", 0);
+        String customHash = apiPrefs.getString("api_hash", "");
+        if (customId > 0 && customHash != null && !customHash.trim().isEmpty()) {
+            APP_ID = customId;
+            APP_HASH = customHash.trim();
+        }
+    }
+
+    public static void saveApiCredentials(Context context, int appId, String appHash) {
+        if (context == null || appId <= 0 || appHash == null || appHash.trim().isEmpty()) {
+            return;
+        }
+        APP_ID = appId;
+        APP_HASH = appHash.trim();
+        context.getSharedPreferences("jerrygram_api_config", Context.MODE_PRIVATE)
+                .edit()
+                .putInt("api_id", APP_ID)
+                .putString("api_hash", APP_HASH)
+                .apply();
     }
 
     public static boolean useInvoiceBilling() {
