@@ -17,7 +17,7 @@ import uz.unnarsx.cherrygram.core.configs.CherrygramCoreConfig
 object Constants {
 
     @JvmField
-    var CG_AUTHOR = "Updates: @CherrygramAPKs"
+    var CG_AUTHOR = "Jerrygram Liquid Glass"
 
     /** CG Links start */
     @JvmField
@@ -59,7 +59,7 @@ object Constants {
     @JvmField
     var CG_CROWDIN_URL = "https://crowdin.com/project/cherrygram"
     @JvmField
-    var CG_GITHUB_URL = "https://github.com/arsLan4k1390/Cherrygram"
+    var CG_GITHUB_URL = "https://github.com/sanjibxdas/Jerrygram"
 
     @JvmField
     var TIKTOK_URL = "https://www.tiktok.com/@cherrygram_official"

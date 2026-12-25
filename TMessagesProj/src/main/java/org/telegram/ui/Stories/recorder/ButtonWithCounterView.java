@@ -37,7 +37,11 @@ import org.telegram.ui.Components.CubicBezierInterpolator;
 import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Components.Loadable;
 import org.telegram.ui.Components.LoadingDrawable;
+import com.example.liquidglass.GlassMaterial;
+import com.example.liquidglass.LiquidGlassView;
+
 import org.telegram.ui.Components.ScaleStateListAnimator;
+import org.telegram.utils.glass.JerrygramGlass;
 
 public class ButtonWithCounterView extends FrameLayout implements Loadable, Theme.Colorable {
 
@@ -57,6 +61,7 @@ public class ButtonWithCounterView extends FrameLayout implements Loadable, Them
     private boolean neutral;
     private boolean customBackgroundColor;
     private int backgroundColor;
+    private LiquidGlassView jerrygramGlass;
 
     public ButtonWithCounterView(Context context, Theme.ResourcesProvider resourcesProvider) {
         this(context, true, resourcesProvider);
@@ -84,6 +89,9 @@ public class ButtonWithCounterView extends FrameLayout implements Loadable, Them
 
     public void setRoundRadius(int radiusDp) {
         this.radiusDp = radiusDp;
+        if (jerrygramGlass != null) {
+            jerrygramGlass.setCornerRadius(dp(radiusDp));
+        }
         if (filled) {
             setFilledBackground();
         } else {
@@ -169,8 +177,39 @@ public class ButtonWithCounterView extends FrameLayout implements Loadable, Them
         countText.setText("");
         countText.setGravity(Gravity.CENTER_HORIZONTAL);
 
+        if (JerrygramGlass.isLiquidGlassEnabled() && filled) {
+            jerrygramGlass = JerrygramGlass.attachBackdropPanel(
+                this,
+                GlassMaterial.CLEAR,
+                dp(radiusDp),
+                true,
+                JerrygramGlass.isDarkTheme(resourcesProvider),
+                null
+            );
+            if (jerrygramGlass != null) {
+                jerrygramGlass.setEnabled(false);
+                jerrygramGlass.setClickable(false);
+                jerrygramGlass.setFocusable(false);
+            }
+        }
+
         setWillNotDraw(false);
         updateColors();
+    }
+
+    @Override
+    protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        if (jerrygramGlass != null) {
+            if (getParent() instanceof View) {
+                jerrygramGlass.setBackdropSource((View) getParent());
+            } else {
+                View backdrop = JerrygramGlass.findActivityBackdrop(getContext());
+                if (backdrop != null) {
+                    jerrygramGlass.setBackdropSource(backdrop);
+                }
+            }
+        }
     }
 
     public void setTextHacks(boolean splitByWords, boolean preserveIndex, boolean startFromEnd, boolean enforceByLetter) {
@@ -191,6 +230,9 @@ public class ButtonWithCounterView extends FrameLayout implements Loadable, Them
 
     private void setFilledBackground() {
         final Drawable drawable = Theme.createRoundRectDrawable(dp(radiusDp), backgroundColor);
+        if (jerrygramGlass != null) {
+            drawable.setAlpha(175);
+        }
         if (customBackgroundColor) {
             setBackground(drawable);
         } else {

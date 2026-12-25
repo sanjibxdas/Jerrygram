@@ -117,7 +117,17 @@ public class FragmentFloatingButton extends FrameLayout implements FactorAnimato
             JerrygramGlass.isDarkTheme(resourcesProvider),
             null
         );
+        if (jerrygramGlass != null) {
+            jerrygramGlass.setEnabled(false);
+            jerrygramGlass.setClickable(false);
+            jerrygramGlass.setFocusable(false);
+        }
         updateColors();
+    }
+
+    @Override
+    public boolean onInterceptTouchEvent(android.view.MotionEvent ev) {
+        return isClickable() || super.onInterceptTouchEvent(ev);
     }
 
     private LiquidGlassView jerrygramGlass;
