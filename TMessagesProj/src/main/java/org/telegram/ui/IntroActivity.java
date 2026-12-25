@@ -156,11 +156,7 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
 
     @Override
     public View createView(Context context) {
-        logoDrawable = context.getResources().getDrawable(R.drawable.telegram_logo).mutate();
-        logoDrawable.setBounds(0, dp(8.666f), dp(145), dp(35));
-        SpannableStringBuilder ssb = new SpannableStringBuilder(" ");
-        ssb.setSpan(new ImageSpan(logoDrawable), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        titles[0] = ssb;
+        titles[0] = LocaleController.getString(R.string.CG_AppName);
 
 
         actionBar.setAddToContainer(false);
@@ -251,7 +247,20 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
         frameContainerView.addView(frameLayout2, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.LEFT | Gravity.TOP, 0, 78, 0, 0));
 
         TextureView textureView = new TextureView(context);
+        textureView.setAlpha(0f);
         frameLayout2.addView(textureView, LayoutHelper.createFrame(ICON_WIDTH_DP, ICON_HEIGHT_DP, Gravity.CENTER));
+
+        ImageView jerrygramLogoView = new ImageView(context);
+        jerrygramLogoView.setImageResource(R.drawable.jerrygram_launcher_full);
+        jerrygramLogoView.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        jerrygramLogoView.setOutlineProvider(new android.view.ViewOutlineProvider() {
+            @Override
+            public void getOutline(View view, android.graphics.Outline outline) {
+                outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), dp(34));
+            }
+        });
+        jerrygramLogoView.setClipToOutline(true);
+        frameLayout2.addView(jerrygramLogoView, LayoutHelper.createFrame(128, 128, Gravity.CENTER));
         textureView.setSurfaceTextureListener(new TextureView.SurfaceTextureListener() {
             @Override
             public void onSurfaceTextureAvailable(@NonNull SurfaceTexture surface, int width, int height) {
@@ -304,6 +313,11 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
             @Override
             public void onPageScrolled(int position, float positionOffset, int positionOffsetPixels) {
                 bottomPages.setPageOffset(position, positionOffset);
+
+                float pageProgress = position + positionOffset;
+                float logoAlpha = Math.max(0f, Math.min(1f, 1f - pageProgress));
+                jerrygramLogoView.setAlpha(logoAlpha);
+                textureView.setAlpha(1f - logoAlpha);
 
                 float width = viewPager.getMeasuredWidth();
                 if (width == 0) {

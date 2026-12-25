@@ -803,7 +803,7 @@ public class ButtonWithCounterView extends FrameLayout implements Loadable, Them
         if (filled && isClickable() && getParent() != null) {
             getParent().requestDisallowInterceptTouchEvent(true);
         }
-        return super.onInterceptTouchEvent(ev);
+        return isClickable() || super.onInterceptTouchEvent(ev);
     }
 
     /** Cherrygram start */

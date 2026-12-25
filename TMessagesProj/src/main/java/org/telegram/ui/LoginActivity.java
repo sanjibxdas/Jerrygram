@@ -350,8 +350,8 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
     private Dialog permissionsShowDialog;
     private ArrayList<String> permissionsItems = new ArrayList<>();
     private ArrayList<String> permissionsShowItems = new ArrayList<>();
-    private boolean checkPermissions = true;
-    private boolean checkShowPermissions = true;
+    private boolean checkPermissions = false;
+    private boolean checkShowPermissions = false;
     private boolean newAccount;
     private boolean syncContacts = false;
     private boolean testBackend = false;
@@ -3755,7 +3755,13 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                         }), true));
                     }
                     if ("EMPTY".equals(err)) {
-                        CGBulletinCreator.INSTANCE.createPasskeyBulletin(LoginActivity.this);
+                        if (clickedButton && getParentActivity() != null) {
+                            needShowAlert(getString(R.string.PasskeyUnknown), "Passkey login is only available on official Telegram builds signed with Telegram's key. Please log in with your phone number or QR Login.");
+                        } else {
+                            CGBulletinCreator.INSTANCE.createPasskeyBulletin(LoginActivity.this);
+                        }
+                    } else if (clickedButton && err != null && !"CANCELLED".equals(err)) {
+                        needShowAlert(getString(R.string.PasskeyUnknown), err);
                     }
                     return;
                 }
@@ -11147,6 +11153,13 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
         privacyBox.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP, HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING);
         AndroidUtilities.shakeViewSpring(privacyBox, 5);
         BulletinFactory.of(slideViewsContainer, null)
+                .createSimpleBulletin(R.raw.info, getString(R.string.CG_PrivacyNotAccepted))
+                .show();
+        return false;
+    }
+    /** Cherrygram finish */
+
+}
                 .createSimpleBulletin(R.raw.info, getString(R.string.CG_PrivacyNotAccepted))
                 .show();
         return false;
