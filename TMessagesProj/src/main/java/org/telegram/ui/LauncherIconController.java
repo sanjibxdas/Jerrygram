@@ -114,6 +114,11 @@ public class LauncherIconController {
     private static int appliedSplashTheme;
 
     public static void applySeasonalIconIfNeeded() {
+        // Jerrygram: keep the custom Liquid Glass Jerrygram launcher icon instead of switching to seasonal Cherrygram icons.
+        return;
+    }
+
+    private static void unusedSeasonalIconIfNeeded() {
         try {
             Calendar now = Calendar.getInstance();
             int month = now.get(Calendar.MONTH);

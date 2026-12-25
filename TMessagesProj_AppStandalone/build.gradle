@@ -143,7 +143,7 @@ android {
         afat {
             ndk {
                 //noinspection ChromeOsAbiSupport
-                abiFilters "armeabi-v7a", "arm64-v8a"/*, "x86", "x86_64"*/
+                abiFilters "arm64-v8a"
             }
             sourceSets.standalone {
                 manifest.srcFile '../TMessagesProj/config/release/AndroidManifest_standalone.xml'
@@ -187,8 +187,8 @@ android {
         enable true
         reset()
         //noinspection ChromeOsAbiSupport
-        include "arm64-v8a", "armeabi-v7a"
-        universalApk true
+        include "arm64-v8a"
+        universalApk false
     }
 }
 

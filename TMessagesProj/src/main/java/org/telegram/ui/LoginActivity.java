@@ -11101,7 +11101,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
         return BuildVars.SUPPORTS_PASSKEYS;
     }
 
-    private boolean privacyAccepted = false;
+    private boolean privacyAccepted = true;
     private CheckBoxCell privacyBox;
 
     private void addPrivacyBox(ViewGroup parent, Context context) {

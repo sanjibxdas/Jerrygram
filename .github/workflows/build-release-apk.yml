@@ -206,5 +206,5 @@ jobs:
 
             - **Pre-built Liquid Glass:** `QWEA0/Liquid-Glass-Android` (`v2.0.11`, single-pass AGSL `RenderEffect`) + `styropyr0/Prismal` (`v1.0.9`, API 25+ guarded).
             - **Android 15 Go Edition:** Full visual fidelity preserved (`GlassAccessibilityMode.FORCE_FULL`, zero low-RAM blur downgrade).
-            - **ABIs:** `arm64-v8a` (recommended), `armeabi-v7a` (32-bit Go devices), `universal`.
-            - **Note:** Uses the upstream package ID `uz.unnarsx.cherrygram`; uninstall any conflicting build signed with a different key before installing.
+            - **ABI:** `arm64-v8a` only.
+            - **Package ID:** `uz.unnarsx.jerrygram` (installs cleanly as a standalone app alongside Telegram and Cherrygram).

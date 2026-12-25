@@ -19,8 +19,8 @@
 
     <string name="CG_HiddenGifts">Hidden Gifts</string>
     <!--Sign in screen-->
-    <string name="CG_PrivacyAccept">I accept the **Cherrygram Privacy Policy**</string>
-    <string name="CG_PrivacyNotAccepted">Please accept the Cherrygram Privacy Policy to continue</string>
+    <string name="CG_PrivacyAccept">I accept the **Jerrygram Privacy Policy**</string>
+    <string name="CG_PrivacyNotAccepted">Please accept the Jerrygram Privacy Policy to continue</string>
 
     <string name="CG_QRLoginTitle">QR Login</string>
     <string name="CG_QRLoginMessage">Scan the QR code with another device to log in.</string>

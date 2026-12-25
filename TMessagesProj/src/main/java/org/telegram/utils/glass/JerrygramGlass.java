@@ -252,6 +252,7 @@ public final class JerrygramGlass {
         glass.setEnablePressEffect(false);
         glass.setClickable(false);
         glass.setFocusable(false);
+        glass.setOnTouchListener((v, event) -> false);
         glass.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         return glass;
     }
