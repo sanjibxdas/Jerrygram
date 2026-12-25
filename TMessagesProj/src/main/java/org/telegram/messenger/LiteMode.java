@@ -113,17 +113,6 @@ public class LiteMode {
         if (!loaded) {
             loadPreference();
         }
-        if (!ignorePowerSaving) {
-            if (powerSaverLevel > 0 && isBatteryLow(getBatteryLevel())) {
-                if (!lastPowerSaverApplied) {
-                    onPowerSaverApplied(lastPowerSaverApplied = true);
-                }
-                return PRESET_POWER_SAVER;
-            }
-            if (lastPowerSaverApplied) {
-                onPowerSaverApplied(lastPowerSaverApplied = false);
-            }
-        }
         return value;
     }
 
@@ -382,8 +371,7 @@ public class LiteMode {
     }
 
     public static boolean isPowerSaverApplied() {
-        getValue(false);
-        return lastPowerSaverApplied;
+        return false;
     }
 
     private static void onPowerSaverApplied(boolean powerSaverApplied) {

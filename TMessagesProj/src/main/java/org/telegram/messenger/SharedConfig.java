@@ -1804,6 +1804,11 @@ public class SharedConfig {
 
     @Deprecated
     public static int getLegacyDevicePerformanceClass() {
+        return legacyDevicePerformanceClass = PERFORMANCE_CLASS_HIGH;
+    }
+
+    @Deprecated
+    private static int unusedGetLegacyDevicePerformanceClass() {
         if (legacyDevicePerformanceClass == -1) {
             int androidVersion = Build.VERSION.SDK_INT;
             int cpuCount = ConnectionsManager.CPU_COUNT;
