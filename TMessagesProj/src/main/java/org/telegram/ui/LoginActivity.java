@@ -11160,10 +11160,3 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
     /** Cherrygram finish */
 
 }
-                .createSimpleBulletin(R.raw.info, getString(R.string.CG_PrivacyNotAccepted))
-                .show();
-        return false;
-    }
-    /** Cherrygram finish */
-
-}
