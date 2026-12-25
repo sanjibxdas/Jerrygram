@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#050B24"/>
+      <stop offset="48%" stop-color="#1E348A"/>
+      <stop offset="82%" stop-color="#2D78C8"/>
+      <stop offset="100%" stop-color="#6DD5EC"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="62%" cy="88%" r="58%">
+      <stop offset="0%" stop-color="#9BF2FF" stop-opacity="0.72"/>
+      <stop offset="55%" stop-color="#4A90E2" stop-opacity="0.20"/>
+      <stop offset="100%" stop-color="#050B24" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="topGlow" cx="22%" cy="18%" r="48%">
+      <stop offset="0%" stop-color="#6084FF" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#050B24" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="glassMain" x1="15%" y1="10%" x2="88%" y2="92%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.62"/>
+      <stop offset="35%" stop-color="#CBE8FF" stop-opacity="0.28"/>
+      <stop offset="70%" stop-color="#A8B8FF" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#9CF2FF" stop-opacity="0.52"/>
+    </linearGradient>
+    <linearGradient id="glassWing" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E6F4FF" stop-opacity="0.52"/>
+      <stop offset="50%" stop-color="#99C2FF" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#63E5FF" stop-opacity="0.38"/>
+    </linearGradient>
+    <linearGradient id="glassFold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1E3578" stop-opacity="0.48"/>
+      <stop offset="100%" stop-color="#5AC8FA" stop-opacity="0.18"/>
+    </linearGradient>
+    <linearGradient id="prismRim" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#7DF9FF" stop-opacity="0.95"/>
+      <stop offset="35%" stop-color="#FFFFFF" stop-opacity="0.98"/>
+      <stop offset="68%" stop-color="#D7B2FF" stop-opacity="0.90"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.98"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="18" stdDeviation="20" flood-color="#030A20" flood-opacity="0.48"/>
+    </filter>
+    <filter id="rimBlur" x="-15%" y="-15%" width="130%" height="130%">
+      <feGaussianBlur stdDeviation="2.5"/>
+    </filter>
+  </defs>
+
+  <!-- Full-bleed background for Android adaptive circle/squircle masking -->
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <rect width="512" height="512" fill="url(#glow)"/>
+  <rect width="512" height="512" fill="url(#topGlow)"/>
+
+  <!-- Floating Liquid Glass Paper Airplane (centered safe zone) -->
+  <g filter="url(#shadow)" transform="translate(8, 6)">
+    <!-- Soft outer prismatic halo -->
+    <polygon points="396,126 88,248 190,286 210,368 262,312 342,366"
+             fill="none" stroke="url(#prismRim)" stroke-width="10" stroke-linejoin="round"
+             opacity="0.28" filter="url(#rimBlur)"/>
+
+    <!-- Upper left wing -->
+    <polygon points="396,126 88,248 190,286"
+             fill="url(#glassMain)" stroke="url(#prismRim)" stroke-width="3.2" stroke-linejoin="round"/>
+
+    <!-- Center recessed fold -->
+    <polygon points="396,126 190,286 210,368 262,312"
+             fill="url(#glassFold)" stroke="url(#prismRim)" stroke-width="2.2" stroke-linejoin="round"/>
+
+    <!-- Inner crease glint -->
+    <polygon points="396,126 210,368 242,298"
+             fill="#FFFFFF" fill-opacity="0.16"/>
+
+    <!-- Lower right wing -->
+    <polygon points="396,126 242,298 342,366"
+             fill="url(#glassWing)" stroke="url(#prismRim)" stroke-width="3.2" stroke-linejoin="round"/>
+
+    <!-- Crisp top specular highlight along spine -->
+    <polyline points="100,247 386,133 340,354"
+              fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round" opacity="0.72"/>
+
+    <!-- Leading-edge glass sheen -->
+    <line x1="138" y1="234" x2="365" y2="146"
+          stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" opacity="0.45"/>
+  </g>
+</svg>
