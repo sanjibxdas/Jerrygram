@@ -55,8 +55,8 @@ jobs:
             "ndk;27.2.12479018" \
             "cmake;3.22.1"
 
-      - name: Cache ccache objects
-        uses: actions/cache@v4
+      - name: Restore ccache objects
+        uses: actions/cache/restore@v4
         with:
           path: ~/.ccache
           key: ccache-ndk27-${{ runner.os }}-${{ hashFiles('TMessagesProj/jni/CMakeLists.txt') }}-${{ github.run_id }}
@@ -169,6 +169,13 @@ jobs:
             --stacktrace --no-daemon \
             -Dorg.gradle.jvmargs="-Xmx6g -XX:MaxMetaspaceSize=1g"
           ccache --show-stats || true
+
+      - name: Save ccache objects
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.ccache
+          key: ccache-ndk27-${{ runner.os }}-${{ hashFiles('TMessagesProj/jni/CMakeLists.txt') }}-${{ github.run_id }}
 
       - name: List & verify built APKs
         run: |
