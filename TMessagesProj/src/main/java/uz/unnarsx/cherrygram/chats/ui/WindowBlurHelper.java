@@ -25,6 +25,14 @@ public class WindowBlurHelper {
 
     }
 
+    public static void setWindowBlur(Activity activity, boolean enabled, boolean animated) {
+        applyBlur(activity, enabled ? 1f : 0f);
+    }
+
+    public static void setWindowBlur(Activity activity, boolean enabled, boolean animated, float radiusDp, float dim) {
+        applyBlur(activity, enabled ? 1f : 0f, radiusDp, dim);
+    }
+
     public static void hideStatusBar(Window window, boolean hide) {
 
     }
